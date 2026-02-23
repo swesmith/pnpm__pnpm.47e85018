@@ -1,0 +1,48 @@
+import * as dp from '@pnpm/dependency-path'
+import { PnpmError } from '@pnpm/error'
+import { type PatchFile, type PatchGroup, type PatchGroupRecord } from '@pnpm/patching.types'
+import { validRange } from 'semver'
+
+export function groupPatchedDependencies (patchedDependencies: Record<string, PatchFile>): PatchGroupRecord {
+  const result: PatchGroupRecord = {}
+  function getGroup (name: string): PatchGroup {
+    let group: PatchGroup | undefined = result[name]
+    if (group) return group
+    group = {
+      exact: {},
+      range: [],
+      all: undefined,
+    }
+    result[name] = group
+    return group
+  }
+
+  for (const key in patchedDependencies) {
+    const file = patchedDependencies[key]
+    const { name, version, nonSemverVersion } = dp.parse(key)
+
+    if (name && version) {
+      getGroup(name).exact[version] = { file, key }
+      continue
+    }
+
+    if (name && nonSemverVersion) {
+      if (!validRange(nonSemverVersion)) {
+        throw new PnpmError('PATCH_NON_SEMVER_RANGE', `${nonSemverVersion} is not a valid semantic version range.`)
+      }
+      if (nonSemverVersion.trim() === '*') {
+        getGroup(name).all = { file, key }
+      } else {
+        getGroup(name).range.push({
+          version: nonSemverVersion,
+          patch: { file, key },
+        })
+      }
+      continue
+    }
+
+    getGroup(key).all = { file, key }
+  }
+
+  return result
+}

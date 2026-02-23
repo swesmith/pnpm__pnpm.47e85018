@@ -1,0 +1,61 @@
+{
+  "extends": "@pnpm/tsconfig",
+  "compilerOptions": {
+    "outDir": "lib",
+    "rootDir": "src"
+  },
+  "include": [
+    "src/**/*.ts",
+    "../../__typings__/**/*.d.ts"
+  ],
+  "references": [
+    {
+      "path": "../../env/node.resolver"
+    },
+    {
+      "path": "../../fetching/fetcher-base"
+    },
+    {
+      "path": "../../fetching/tarball-fetcher"
+    },
+    {
+      "path": "../../hooks/types"
+    },
+    {
+      "path": "../../network/fetch"
+    },
+    {
+      "path": "../../network/fetching-types"
+    },
+    {
+      "path": "../../packages/error"
+    },
+    {
+      "path": "../../packages/types"
+    },
+    {
+      "path": "../../store/cafs-types"
+    },
+    {
+      "path": "../bun-resolver"
+    },
+    {
+      "path": "../deno-resolver"
+    },
+    {
+      "path": "../git-resolver"
+    },
+    {
+      "path": "../local-resolver"
+    },
+    {
+      "path": "../npm-resolver"
+    },
+    {
+      "path": "../resolver-base"
+    },
+    {
+      "path": "../tarball-resolver"
+    }
+  ]
+}
